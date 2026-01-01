@@ -141,34 +141,34 @@ elif income > 0 and expense == 0:
 **Derived:**
 - Starting Balance: 120,00 + 220.699,18 - 220.000,00 = **819,18**
 - Net Change: 220.000,00 - 220.699,18 = **-699,18**
-- Transaction Count: [To be determined]
+- Transaction Count: **48 transactions**
 
 ---
 
 ## Development Phases
 
-### Phase 1: Text Extraction
-- [ ] Install pdfplumber
-- [ ] Extract raw text
-- [ ] Find "Novo stanje" marker
-- [ ] Extract summary row values
+### Phase 1: Text Extraction ✅
+- [x] Install pdfplumber
+- [x] Extract raw text
+- [x] Find "Novo stanje" marker
+- [x] Extract summary row values
 
-### Phase 2: Format Parsers
-- [ ] `parse_serbian_date()`
-- [ ] `parse_serbian_number()`
-- [ ] Test with known values
+### Phase 2: Format Parsers ✅
+- [x] `parse_serbian_date()`
+- [x] `parse_serbian_number()`
+- [x] Test with known values
 
-### Phase 3: Transaction Parsing
-- [ ] Detect transaction rows
-- [ ] Parse all columns
-- [ ] Stop at "Novo stanje"
-- [ ] Extract summary data
+### Phase 3: Transaction Parsing ✅
+- [x] Detect transaction rows
+- [x] Parse all columns
+- [x] Stop at "Novo stanje"
+- [x] Extract summary data
 
-### Phase 4: Validation
-- [ ] Row-by-row balance check
-- [ ] Total expenses = 220.699,18
-- [ ] Total income = 220.000,00
-- [ ] Final balance = 120,00
+### Phase 4: Validation ✅
+- [x] Row-by-row balance check
+- [x] Total expenses = 220.699,18
+- [x] Total income = 220.000,00
+- [x] Final balance = 120,00
 
 ---
 
@@ -220,11 +220,44 @@ MonthlySummary.insert(conn, {
 
 ---
 
-### Iteration 1: [Date]
-**Goal:** Extract text and find "Novo stanje"
+### Iteration 1: Implementation ✓
+**Date:** 2026-01-01
+**Goal:** Build complete PDF parser with validation
 
-**Results:**
-- [To be filled]
+**Completed:**
+1. **Serbian Format Parsers** (`serbian_formats.py`):
+   - Date parser with DD.MM.YYYY format
+   - Number parser with dot/comma separators
+   - Format validators (date and number)
+   - 24 unit tests (all passing)
+
+2. **PDF Parser** (`pdf_parser.py`):
+   - Table extraction with pdfplumber
+   - Single-cell row splitting (regex-based)
+   - Transaction row parsing
+   - "Novo stanje" detection (table + text fallback)
+   - Column identification using regex patterns
+   - Business rule validation (expense/income exclusivity)
+
+3. **Validation Results**:
+   - ✅ 48 transactions parsed from July 2025 statement
+   - ✅ Total Expenses: 220,699.18 RSD (100% accurate)
+   - ✅ Total Income: 220,000.00 RSD (100% accurate)
+   - ✅ Final Balance: 120.00 RSD (100% accurate)
+   - ✅ All 83 tests passing (24 new + 59 existing)
+
+**Challenges Solved:**
+- PDF table extraction returns single-cell rows → solved with regex splitting
+- Dates confused with numbers → solved with pattern-based filtering
+- "Novo stanje" on separate lines → solved with multi-line text parsing
+- Column detection without fixed positions → solved with regex patterns
+
+**Files Created:**
+- `modules/pdf_parser/serbian_formats.py`
+- `modules/pdf_parser/pdf_parser.py`
+- `tests/test_serbian_formats.py`
+
+**Commit:** `0706ee1` - Phase 3 Complete
 
 ---
 
@@ -232,11 +265,11 @@ MonthlySummary.insert(conn, {
 
 - [x] Guidelines finalized
 - [x] Validation strategy defined
-- [ ] Parse all transactions
-- [ ] Validate totals against "Novo stanje"
-- [ ] Save to database successfully
-- [ ] All tests passing
-- [ ] Ready for pipeline integration
+- [x] Parse all transactions (48 found)
+- [x] Validate totals against "Novo stanje" (100% accurate)
+- [ ] Save to database successfully (Phase 4)
+- [x] All tests passing (83/83)
+- [ ] Ready for pipeline integration (Phase 4)
 
 ---
 
