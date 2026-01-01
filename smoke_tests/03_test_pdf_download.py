@@ -42,17 +42,14 @@ def test_pdf_download():
         # Use EmailFilter to find bank statement emails
         email_filter = EmailFilter(config_path="config/email_filters.json")
 
-        # Search for bank emails
-        print("\n📨 Searching for bank statement emails...")
+        # Search for bank emails (first half of 2025, since banks stopped sending last 4 months)
+        print("\n📨 Searching for bank statement emails (Jan-Jun 2025)...")
         service = client.get_service()
-        bank_emails = email_filter.search(service)
+        bank_emails = email_filter.search(service, date_range=('2025-01-01', '2025-06-30'))
 
         if not bank_emails:
             print("⚠️  No bank statement emails with PDF attachments found")
-            print("\nSearched through 50 most recent emails")
-            print("Filter patterns used:")
-            print(f"  Senders: {filter_config['sender_patterns']}")
-            print(f"  Subjects: {filter_config['subject_patterns']}")
+            print("\nSearched Jan-Jun 2025 emails")
             print("\n💡 TIP: Check if your bank emails contain PDF attachments")
             print("=" * 80)
             print("⚠️  SMOKE TEST 3: SKIPPED (No PDFs found)")
@@ -74,46 +71,33 @@ def test_pdf_download():
         test_email = bank_emails[0]
         print(f"\n📥 Testing download from first email...")
         print(f"   Subject: {test_email.get('subject', 'No Subject')[:60]}")
+        print(f"   Date: {test_email.get('date', 'Unknown')}")
 
-        # Load download settings
-        download_config_path = Path("config/download_settings.json")
-        if download_config_path.exists():
-            with open(download_config_path, 'r', encoding='utf-8') as f:
-                download_config = json.load(f)
-        else:
-            download_config = {
-                "save_directory": "data/statements",
-                "filename_pattern": "{year}/{year}-{month:02d}-bank-statement.pdf",
-                "overwrite_existing": False
-            }
-
-        # Initialize downloader
-        downloader = PDFDownloader(
-            save_directory=download_config['save_directory'],
-            filename_pattern=download_config['filename_pattern'],
-            overwrite_existing=download_config['overwrite_existing']
-        )
+        # Initialize downloader (uses config file)
+        downloader = PDFDownloader(config_path="config/download_settings.json")
 
         # Download PDF
-        msg_data = client.get_message(test_email['message_id'])
-        downloaded_files = downloader.download_attachments(msg_data)
+        downloaded_path = downloader.download(
+            service=service,
+            email_id=test_email['id'],
+            year=test_email['year'],
+            month=test_email['month']
+        )
 
-        if downloaded_files:
-            print(f"\n✅ Downloaded {len(downloaded_files)} file(s):")
-            for file_path in downloaded_files:
-                file_size = Path(file_path).stat().st_size
-                print(f"   📄 {file_path}")
-                print(f"      Size: {file_size:,} bytes ({file_size/1024:.1f} KB)")
+        if downloaded_path:
+            file_size = downloaded_path.stat().st_size
+            print(f"\n✅ Downloaded successfully:")
+            print(f"   📄 {downloaded_path}")
+            print(f"      Size: {file_size:,} bytes ({file_size/1024:.1f} KB)")
 
             # Verify file is readable
-            test_file = Path(downloaded_files[0])
-            if test_file.exists() and test_file.stat().st_size > 0:
+            if downloaded_path.exists() and downloaded_path.stat().st_size > 0:
                 print("\n✅ File verification: OK")
                 print(f"   File exists: ✓")
                 print(f"   File size > 0: ✓")
-                print(f"   File extension: {test_file.suffix}")
+                print(f"   File extension: {downloaded_path.suffix}")
         else:
-            print("\n⚠️  No files were downloaded")
+            print("\n⚠️  Download failed")
             print("   Email may not have PDF attachments or download failed")
 
         print("\n" + "=" * 80)

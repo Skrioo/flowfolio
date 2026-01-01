@@ -39,6 +39,7 @@ venv.bak/
 # Sensitive Config Files
 config/gmail_credentials.json
 config/gmail_token.json
+config/gmail_token.pickle
 config/*.json
 
 # Allow config templates

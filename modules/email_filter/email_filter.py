@@ -175,14 +175,22 @@ class EmailFilter:
                 logger.warning(f"Failed to parse date: {date_str}")
                 date = datetime.now()
 
+            # Calculate statement month (bank sends previous month's statement)
+            # Email received in June = May statement
+            statement_year = date.year
+            statement_month = date.month - 1
+            if statement_month == 0:  # January email = December statement of previous year
+                statement_month = 12
+                statement_year -= 1
+
             # Check for PDF attachment
             has_pdf = self._has_pdf_attachment(message)
 
             metadata = {
                 'id': message['id'],
                 'date': date.strftime('%Y-%m-%d'),
-                'year': date.year,
-                'month': date.month,
+                'year': statement_year,
+                'month': statement_month,
                 'subject': headers.get('Subject', ''),
                 'from': headers.get('From', ''),
                 'has_pdf': has_pdf

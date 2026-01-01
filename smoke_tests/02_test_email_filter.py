@@ -38,21 +38,16 @@ def test_email_filter():
         client.authenticate()
         print("✅ Connected to Gmail")
 
-        # Fetch last 50 emails to have better chance of finding bank emails
-        print("\n📨 Fetching last 50 emails...")
-        messages = client.list_messages(max_results=50)
-        print(f"✅ Fetched {len(messages)} messages")
-
         # Initialize email filter (uses config file)
         filter_config_path = "config/email_filters.json"
         email_filter = EmailFilter(config_path=filter_config_path)
 
         print(f"\n🔍 Using email filter config: {filter_config_path}")
 
-        # Test filtering using Gmail API search
-        print("\n🔎 Searching for bank statement emails...")
+        # Test filtering using Gmail API search (first half of 2025, since banks stopped sending last 4 months)
+        print("\n🔎 Searching for bank statement emails (Jan-Jun 2025)...")
         service = client.get_service()
-        bank_emails = email_filter.search(service)
+        bank_emails = email_filter.search(service, date_range=('2025-01-01', '2025-06-30'))
 
         print(f"\n✅ Found {len(bank_emails)} bank statement emails")
 
