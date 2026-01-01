@@ -43,95 +43,35 @@ def test_email_filter():
         messages = client.list_messages(max_results=50)
         print(f"✅ Fetched {len(messages)} messages")
 
-        # Check if email filter config exists
-        filter_config_path = Path("config/email_filters.json")
+        # Initialize email filter (uses config file)
+        filter_config_path = "config/email_filters.json"
+        email_filter = EmailFilter(config_path=filter_config_path)
 
-        if not filter_config_path.exists():
-            print("\n⚠️  Email filter config not found, using template...")
-            template_path = Path("config/email_filters.json.template")
+        print(f"\n🔍 Using email filter config: {filter_config_path}")
 
-            if template_path.exists():
-                with open(template_path, 'r', encoding='utf-8') as f:
-                    filter_config = json.load(f)
-            else:
-                # Default config
-                filter_config = {
-                    "sender_patterns": [
-                        "*@intesasanpaolobanka.rs",
-                        "*banka*"
-                    ],
-                    "subject_patterns": [
-                        "*izvod*",
-                        "*statement*",
-                        "*račun*"
-                    ]
-                }
-        else:
-            with open(filter_config_path, 'r', encoding='utf-8') as f:
-                filter_config = json.load(f)
+        # Test filtering using Gmail API search
+        print("\n🔎 Searching for bank statement emails...")
+        service = client.get_service()
+        bank_emails = email_filter.search(service)
 
-        print(f"\n🔍 Filter patterns:")
-        print(f"   Senders: {filter_config['sender_patterns']}")
-        print(f"   Subjects: {filter_config['subject_patterns']}")
-
-        # Initialize email filter
-        email_filter = EmailFilter(
-            sender_patterns=filter_config['sender_patterns'],
-            subject_patterns=filter_config['subject_patterns']
-        )
-
-        # Test filtering
-        print("\n🔎 Filtering emails...")
-        bank_emails = []
-
-        for msg in messages:
-            msg_data = client.get_message(msg['id'])
-            headers = {h['name']: h['value'] for h in msg_data.get('payload', {}).get('headers', [])}
-
-            sender = headers.get('From', '')
-            subject = headers.get('Subject', '')
-
-            if email_filter.matches(sender, subject):
-                bank_emails.append({
-                    'id': msg['id'],
-                    'sender': sender,
-                    'subject': subject,
-                    'date': headers.get('Date', 'Unknown')
-                })
-
-        print(f"\n✅ Found {len(bank_emails)} potential bank statement emails")
+        print(f"\n✅ Found {len(bank_emails)} bank statement emails")
 
         if bank_emails:
-            print("\nMatched emails:")
+            print("\nMatched bank statement emails:")
             print("-" * 80)
             for i, email in enumerate(bank_emails[:10], 1):
-                print(f"{i}. From: {email['sender'][:50]}")
-                print(f"   Subject: {email['subject'][:60]}")
-                print(f"   Date: {email['date'][:25]}")
+                print(f"{i}. From: {email.get('from', 'Unknown')[:50]}")
+                print(f"   Subject: {email.get('subject', 'No Subject')[:60]}")
+                print(f"   Date: {email.get('date', 'Unknown')[:25]}")
                 print()
         else:
-            print("\n⚠️  No bank emails matched the filter patterns")
-            print("\nShowing all email senders for reference:")
-            print("-" * 80)
-
-            senders = set()
-            for msg in messages[:20]:
-                msg_data = client.get_message(msg['id'])
-                headers = {h['name']: h['value'] for h in msg_data.get('payload', {}).get('headers', [])}
-                sender = headers.get('From', 'Unknown')
-                subject = headers.get('Subject', 'No Subject')
-
-                if sender not in senders:
-                    print(f"From: {sender[:60]}")
-                    print(f"Subject: {subject[:60]}")
-                    print()
-                    senders.add(sender)
-
-            print("\n💡 TIP: Update config/email_filters.json with your bank's email pattern")
-            print("   Example for your bank:")
+            print("\n⚠️  No bank emails found matching the filter")
+            print("\n💡 TIP: Update config/email_filters.json with your bank's details")
+            print("   Example:")
             print('   {')
-            print('     "sender_patterns": ["*@yourbank.rs"],')
-            print('     "subject_patterns": ["*izvod*", "*statement*"]')
+            print('     "sender": "banka@yettelbank.rs",')
+            print('     "subject_keywords": ["izvod", "statement"],')
+            print('     "attachment_extension": ".pdf"')
             print('   }')
 
         print("\n" + "=" * 80)
