@@ -82,8 +82,5 @@ coverage.xml
 .DS_Store
 Thumbs.db
 
-# PDF files (personal bank statements)
+# PDF files (personal bank statements - NEVER commit PDFs!)
 *.pdf
-
-# Allow fixture PDFs for testing
-!tests/fixtures/*.pdf
