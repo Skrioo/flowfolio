@@ -49,8 +49,8 @@ def test_gmail_connection():
         # Initialize Gmail client
         print("\n📧 Initializing Gmail client...")
         client = GmailClient(
-            credentials_file='config/gmail_credentials.json',
-            token_file='config/gmail_token.json'
+            credentials_path='config/gmail_credentials.json',
+            token_path='config/gmail_token.pickle'
         )
 
         print("✅ Gmail client initialized")

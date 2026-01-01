@@ -32,8 +32,8 @@ def test_email_filter():
         # Initialize Gmail client
         print("\n📧 Connecting to Gmail...")
         client = GmailClient(
-            credentials_file='config/gmail_credentials.json',
-            token_file='config/gmail_token.json'
+            credentials_path='config/gmail_credentials.json',
+            token_path='config/gmail_token.pickle'
         )
         client.authenticate()
         print("✅ Connected to Gmail")

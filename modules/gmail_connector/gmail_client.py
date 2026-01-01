@@ -148,3 +148,79 @@ class GmailClient:
         self.creds = None
         self.service = None
         logger.info("Token revoked")
+
+    def list_messages(self, query: str = '', max_results: int = 100):
+        """
+        List Gmail messages matching query.
+
+        Args:
+            query: Gmail search query (e.g., 'from:bank@example.com')
+            max_results: Maximum number of messages to return
+
+        Returns:
+            List of message objects with 'id' and 'threadId'
+        """
+        try:
+            service = self.get_service()
+            results = service.users().messages().list(
+                userId='me',
+                q=query,
+                maxResults=max_results
+            ).execute()
+
+            messages = results.get('messages', [])
+            logger.info(f"Found {len(messages)} messages")
+            return messages
+
+        except HttpError as e:
+            logger.error(f"Failed to list messages: {e}", exc_info=True)
+            return []
+
+    def get_message(self, message_id: str):
+        """
+        Get full message details by ID.
+
+        Args:
+            message_id: Gmail message ID
+
+        Returns:
+            Message object with headers, body, attachments, etc.
+        """
+        try:
+            service = self.get_service()
+            message = service.users().messages().get(
+                userId='me',
+                id=message_id,
+                format='full'
+            ).execute()
+
+            return message
+
+        except HttpError as e:
+            logger.error(f"Failed to get message {message_id}: {e}", exc_info=True)
+            return None
+
+    def get_attachment(self, message_id: str, attachment_id: str):
+        """
+        Get attachment data.
+
+        Args:
+            message_id: Gmail message ID
+            attachment_id: Attachment ID from message
+
+        Returns:
+            Attachment data (base64 encoded)
+        """
+        try:
+            service = self.get_service()
+            attachment = service.users().messages().attachments().get(
+                userId='me',
+                messageId=message_id,
+                id=attachment_id
+            ).execute()
+
+            return attachment.get('data', '')
+
+        except HttpError as e:
+            logger.error(f"Failed to get attachment: {e}", exc_info=True)
+            return ''
