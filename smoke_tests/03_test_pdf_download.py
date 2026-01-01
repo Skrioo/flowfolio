@@ -39,58 +39,15 @@ def test_pdf_download():
         client.authenticate()
         print("✅ Connected to Gmail")
 
-        # Load email filter config
-        filter_config_path = Path("config/email_filters.json")
-        if filter_config_path.exists():
-            with open(filter_config_path, 'r', encoding='utf-8') as f:
-                filter_config = json.load(f)
-        else:
-            # Default config
-            filter_config = {
-                "sender_patterns": ["*@intesasanpaolobanka.rs", "*banka*"],
-                "subject_patterns": ["*izvod*", "*statement*", "*račun*"]
-            }
+        # Use EmailFilter to find bank statement emails
+        email_filter = EmailFilter(config_path="config/email_filters.json")
 
-        email_filter = EmailFilter(
-            sender_patterns=filter_config['sender_patterns'],
-            subject_patterns=filter_config['subject_patterns']
-        )
+        # Search for bank emails
+        print("\n📨 Searching for bank statement emails...")
+        service = client.get_service()
+        bank_emails = email_filter.search(service)
 
-        # Fetch emails
-        print("\n📨 Fetching emails...")
-        messages = client.list_messages(max_results=50)
-
-        # Find bank emails with attachments
-        print("\n🔎 Looking for emails with PDF attachments...")
-        emails_with_pdfs = []
-
-        for msg in messages:
-            msg_data = client.get_message(msg['id'])
-            headers = {h['name']: h['value'] for h in msg_data.get('payload', {}).get('headers', [])}
-
-            sender = headers.get('From', '')
-            subject = headers.get('Subject', '')
-
-            # Check if matches filter
-            if not email_filter.matches(sender, subject):
-                continue
-
-            # Check for PDF attachments
-            parts = msg_data.get('payload', {}).get('parts', [])
-            has_pdf = any(
-                part.get('filename', '').lower().endswith('.pdf')
-                for part in parts
-            )
-
-            if has_pdf:
-                emails_with_pdfs.append({
-                    'id': msg['id'],
-                    'sender': sender,
-                    'subject': subject,
-                    'date': headers.get('Date', 'Unknown')
-                })
-
-        if not emails_with_pdfs:
+        if not bank_emails:
             print("⚠️  No bank statement emails with PDF attachments found")
             print("\nSearched through 50 most recent emails")
             print("Filter patterns used:")
@@ -102,21 +59,21 @@ def test_pdf_download():
             print("=" * 80)
             return True  # Not a failure, just no data
 
-        print(f"✅ Found {len(emails_with_pdfs)} email(s) with PDF attachments")
+        print(f"✅ Found {len(bank_emails)} bank statement email(s)")
 
         # Show found emails
-        print("\nEmails with PDFs:")
+        print("\nBank statement emails:")
         print("-" * 80)
-        for i, email in enumerate(emails_with_pdfs[:5], 1):
-            print(f"{i}. From: {email['sender'][:50]}")
-            print(f"   Subject: {email['subject'][:60]}")
-            print(f"   Date: {email['date'][:25]}")
+        for i, email in enumerate(bank_emails[:5], 1):
+            print(f"{i}. From: {email.get('from', 'Unknown')[:50]}")
+            print(f"   Subject: {email.get('subject', 'No Subject')[:60]}")
+            print(f"   Date: {email.get('date', 'Unknown')[:25]}")
             print()
 
         # Test download with first email
-        test_email = emails_with_pdfs[0]
+        test_email = bank_emails[0]
         print(f"\n📥 Testing download from first email...")
-        print(f"   Subject: {test_email['subject'][:60]}")
+        print(f"   Subject: {test_email.get('subject', 'No Subject')[:60]}")
 
         # Load download settings
         download_config_path = Path("config/download_settings.json")
@@ -138,7 +95,7 @@ def test_pdf_download():
         )
 
         # Download PDF
-        msg_data = client.get_message(test_email['id'])
+        msg_data = client.get_message(test_email['message_id'])
         downloaded_files = downloader.download_attachments(msg_data)
 
         if downloaded_files:
