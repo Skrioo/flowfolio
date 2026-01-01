@@ -1,0 +1,6 @@
+{
+  "output_directory": "data/statements",
+  "naming_pattern": "{year}-{month:02d}-bank-statement.pdf",
+  "organize_by_year": true,
+  "skip_existing": true
+}

@@ -1,0 +1,10 @@
+{
+  "sender": "noreply@yourbank.rs",
+  "subject_keywords": [
+    "mesečni izvod",
+    "izvod računa",
+    "monthly statement"
+  ],
+  "attachment_extension": ".pdf",
+  "one_per_month": true
+}
