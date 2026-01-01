@@ -21,8 +21,8 @@ Automated personal finance tracking application that extracts transaction data f
 
 1. Clone the repository:
 ```bash
-git clone <repository-url>
-cd Finansije
+git clone git@github.com:Skrioo/flowfolio.git
+cd flowfolio
 ```
 
 2. Create virtual environment:
@@ -68,7 +68,7 @@ Open browser to: `http://127.0.0.1:5000`
 ## Project Structure
 
 ```
-Finansije/
+flowfolio/
 ├── modules/            # Application modules
 ├── tests/              # Unit tests
 ├── docs/               # Documentation
@@ -121,4 +121,4 @@ Personal use project
 
 ## Version
 
-Current: Phase 1 - Foundation (In Development)
+Current: Phase 3 - PDF Parser (In Development)
