@@ -29,8 +29,18 @@ def manual_oauth():
         # Create OAuth flow
         flow = InstalledAppFlow.from_client_secrets_file(creds_file, SCOPES)
 
-        # Get authorization URL
-        auth_url, _ = flow.authorization_url(prompt='consent')
+        # Get authorization URL - force account selection
+        auth_url, _ = flow.authorization_url(
+            prompt='consent',
+            access_type='offline',
+            include_granted_scopes='true',
+            # Force account chooser instead of using cached account
+            login_hint=None
+        )
+
+        # Add select_account parameter to URL to force account picker
+        if 'prompt=consent' in auth_url:
+            auth_url = auth_url.replace('prompt=consent', 'prompt=select_account')
 
         print("\n" + "=" * 80)
         print("STEP 1: Authorize in Browser")
