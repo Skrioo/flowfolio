@@ -48,6 +48,11 @@ def manual_oauth():
         print(f"\n📋 Copy this URL and open it in your browser:\n")
         print(auth_url)
         print()
+        print("⚠️  IMPORTANT: If you see the wrong Google account:")
+        print("   1. Open the URL in an INCOGNITO/PRIVATE browser window, OR")
+        print("   2. First go to: https://accounts.google.com/Logout")
+        print("      Then paste the authorization URL above")
+        print()
 
         # Wait for user to authorize and get code
         print("\n" + "=" * 80)
